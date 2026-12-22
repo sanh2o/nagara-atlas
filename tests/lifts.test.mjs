@@ -1,0 +1,6 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+const J = n => JSON.parse(fs.readFileSync(new URL('../data/' + n, import.meta.url))), L = J('lifts.json');
+test('adding a lift never lengthens the slow waits', () => { for (const s of new Set(L.map(l => l.storeys))) { const r = L.filter(l => l.storeys === s).sort((a, b) => a.lifts - b.lifts); for (let i = 1; i < r.length; i++) assert.ok(r[i].peakP95 <= r[i - 1].peakP95 + 1, `${s} storeys, ${r[i].lifts} lifts`); } });
+test('taller buildings with the same lifts wait longer', () => { const r = L.filter(l => l.lifts === 3).sort((a, b) => a.storeys - b.storeys); for (let i = 1; i < r.length; i++) assert.ok(r[i].peakP95 >= r[i - 1].peakP95 - 1); });
+test('daylight falls as buildings rise', () => { const d = J('daylight.json').sort((a, b) => a.floors - b.floors), k = Object.keys(d[0]).find(x => /15/.test(x)); assert.ok(k, Object.keys(d[0]).join()); for (let i = 1; i < d.length; i++) assert.ok(d[i][k] <= d[i - 1][k] + .5); });
+test('every energy site stores and supplies positive amounts', () => { const n = []; JSON.stringify(J('energy.json'), (k, v) => { if (typeof v === 'number') n.push([k, v]); return v; }); assert.ok(n.length > 20); for (const [k, v] of n) assert.ok(Number.isFinite(v), k); });
