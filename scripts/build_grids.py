@@ -3,17 +3,19 @@ import json, math, sys, pathlib, numpy as np, rasterio
 from rasterio.warp import reproject, Resampling
 from rasterio.transform import from_origin
 from rasterio.windows import from_bounds
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); from fetch_ghsl import CITIES, P, RAW, tiles, moll
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); from fetch_ghsl import CITIES, P, COGS, RAW, tiles, moll
 OUT = pathlib.Path.home()/"nagaradata/build"; N, S = 240, 200
 def build(city):
     la, lo = CITIES[city]; rc = [t for t, c in tiles().items() if city in c][0]; X, Y = moll(la, lo)
     crs = f"+proj=laea +lat_0={la} +lon_0={lo} +datum=WGS84 +units=m"; tr = from_origin(-N*S/2, N*S/2, S, S); g = {}
-    for k, (d, f) in P.items():
-        z = RAW/f"{f}_V1_0_{rc}.zip"
-        with rasterio.open(f"zip://{z}!{f}_V1_0_{rc}.tif") as r:
-            w = from_bounds(X-60000, Y-40000, X+60000, Y+40000, r.transform).round_offsets().round_lengths().intersection(rasterio.windows.Window(0, 0, r.width, r.height)); a = r.read(1, window=w).astype("f8"); nd = r.nodata
-            a[(a == nd) | (a < 0)] = 0; a[a > 6e7] = 0; o = np.zeros((N, N))
-            reproject(a, o, src_transform=r.window_transform(w), src_crs=r.crs, dst_transform=tr, dst_crs=crs, resampling=Resampling.average, init_dest_nodata=False); g[k] = np.nan_to_num(o)
+    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif"):
+        for k, (d, f) in P.items():
+            z = RAW/f"{f}_V1_0_{rc}.zip"
+            src = f"zip://{z}!{f}_V1_0_{rc}.tif" if z.exists() else COGS[k]
+            with rasterio.open(src) as r:
+                w = from_bounds(X-60000, Y-40000, X+60000, Y+40000, r.transform).round_offsets().round_lengths().intersection(rasterio.windows.Window(0, 0, r.width, r.height)); a = r.read(1, window=w).astype("f8"); nd = r.nodata
+                a[(a == nd) | (a < 0)] = 0; a[a > 6e7] = 0; o = np.zeros((N, N))
+                reproject(a, o, src_transform=r.window_transform(w), src_crs=r.crs, dst_transform=tr, dst_crs=crs, resampling=Resampling.average, init_dest_nodata=False); g[k] = np.nan_to_num(o)
     pop = g["pop"]*4; vol = g["vol"]*4; nres = np.minimum(g["volnres"]*4, vol); land = np.clip(g["land"]/1e4, 0, 1); den = pop/.04; tot = pop.sum()
     if g["land"].max() > 1e4+1: print(city, "land max", g["land"].max())
     o = np.argsort(-den.ravel()); cp = np.cumsum(pop.ravel()[o])/tot; area = .04*np.arange(1, N*N+1)

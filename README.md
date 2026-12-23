@@ -1,13 +1,13 @@
-# NagaraAtlas — Nine Cities at One Scale
+# NagaraAtlas — Seventeen Cities at One Scale
 
-An interactive urban-planning atlas comparing **eight real cities** (*Houston, Barcelona, Singapore, Tokyo, Shenzhen, Mumbai, Manila, Lagos*) on one shared 48 km scale alongside a ninth city **designed for 10 million people** in a hot, humid desert.
+An interactive urban-planning atlas comparing **seventeen real cities across six regions** (*Houston, Barcelona, Singapore, Tokyo, Shenzhen, Mumbai, Manila, Lagos, São Paulo, Bogotá, Buenos Aires, Cairo, Nairobi, Johannesburg, Jakarta, Bangkok, Ho Chi Minh City*) on one shared 48 km scale alongside a designed city for **10 million people** in a hot, humid desert.
 
 - **Live Atlas (GitHub Pages):** https://sanh2o.github.io/nagara-atlas/
 
 ## Chapters
 
-1. **One frame** — eight real cities at one 48 km scale
-2. **A day** — synthetic daily movement and activity profiles
+1. **One frame** — seventeen real cities and the design (18 on a 6×3 table) at one 48 km scale
+2. **A day** — synthetic daily movement and activity profiles, filterable by region
 3. **The slum question** — informal-settlement floor-area comparisons
 4. **The design** — a mass-buildable dense car-free city for 10 million people
 5. **Does it work?** — daylight, streets, energy, water, and pod/shuttle flow checks
@@ -23,8 +23,8 @@ An interactive urban-planning atlas comparing **eight real cities** (*Houston, B
 
 ## Assumptions & Limitations
 
-- Illustrative planning model (`v0.1`): daily activity profiles and construction/operating prices are assumptions, not time-use surveys or tender bids.
-- Several city facts flagged `checked=False` in `scripts/make_facts.py` (most notably Manila's commute figure) were drawn from search extracts and remain provisional pending primary-source verification.
+- Illustrative planning model (`v0.2`): daily activity profiles and construction/operating prices are assumptions, not time-use surveys or tender bids.
+- Metrics without a verified city-level figure are left empty (`None` / `checked=False`) rather than guessed; see `scripts/make_facts.py` for full per-city sourcing and provisional notes.
 - Street-level heat stress, lower-level flooding, and full distance routing for hospitals/schools/shops are not yet modelled from the geometric plan.
 
 ## Local Checks
@@ -33,11 +33,12 @@ An interactive urban-planning atlas comparing **eight real cities** (*Houston, B
 node --test
 ```
 
-All 18 tests verify model invariants (`2a + 3b + 3c = 0` skyline conservation, lift sizing, per-minute traveller counts, and web bundle consistency).
+All 20 tests verify model invariants (`2a + 3b + 3c = 0` skyline conservation, lift sizing, per-minute traveller counts, 17-city GHSL grid unpacking, ISO place codes, and web bundle consistency).
 
 ## Attributions & Licenses
 
 - **Code & model:** MIT License
 - **Fonts:** Inter & Newsreader (SIL Open Font License — see `web/fonts.OFL.txt`)
 - **3D rendering:** Three.js (`web/three.LICENSE.txt`)
-- **Population grids:** GHSL / open urban reference data (see `scripts/fetch_ghsl.py`)
+- **Population grids:** EU JRC GHSL R2023A / R2022A 100 m Mollweide grids (see `scripts/fetch_ghsl.py` and `scripts/build_grids.py`)
+- **Electricity & PM2.5:** Our World in Data (2024–2025 CSVs)
